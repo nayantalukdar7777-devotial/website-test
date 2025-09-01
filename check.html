@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devotial - Chant Your Mantra</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://css.gg/css?=|check|loader|award" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-lora { font-family: 'Lora', serif; }
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        .font-dancing-script { font-family: 'Dancing Script', cursive; }
+        
+        .counter-background {
+            background-color: #FFF5E1; /* Light Orange Theme */
+            background-image: 
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23FFDDC1' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .dashboard-background {
+            background-image: url('https://i.postimg.cc/QCwwdM9K/images-2.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .japa-btn-anim { transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.1s cubic-bezier(0.4, 0, 0.2, 1); }
+        .japa-btn-anim.clicked { transform: scale(0.96); box-shadow: 0 0 30px rgba(255, 121, 63, 0.5), inset 0 4px 8px rgba(0,0,0,0.1); }
+        
+        .stat-card-light { 
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px); 
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .glass-card {
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-box {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-backdrop { background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); }
+        .hidden { display: none; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .view-transition { animation: fadeIn 0.3s ease-out forwards; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+            50% { transform: scale(1.02); box-shadow: 0 20px 25px -5px rgba(239, 68, 68, 0.2), 0 8px 10px -6px rgba(239, 68, 68, 0.1); }
+        }
+        .pulse-anim { animation: pulse 3.5s infinite cubic-bezier(0.4, 0, 0.6, 1); }
+        
+        .quote-text {
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.5), 1px 1px 6px rgba(0,0,0,0.7);
+            transition: opacity 1s ease-in-out;
+        }
+
+        @keyframes pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+        .counter-pop { animation: pop 0.2s ease-out; }
+
+        .fade-in-up { opacity: 0; animation: fadeInUp 0.5s ease-out forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        .scale-in-anim { opacity: 0; animation: scaleIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s forwards; }
+
+        .clearfix::after { content: ""; clear: both; display: table; }
+        .achievement-locked { @apply opacity-40 filter grayscale; }
+
+        @keyframes toast-center-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        @keyframes toast-center-out { to { opacity: 0; transform: scale(0.9); } }
+        .toast-enter-center { animation: toast-center-in 0.4s cubic-bezier(0.21, 1.02, 0.73, 1) forwards; }
+        .toast-exit-center { animation: toast-center-out 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+
+        .blog-content { color: white; }
+        .blog-content p { line-height: 1.75; margin-bottom: 1rem; }
+        .blog-content ul { list-style-position: inside; list-style-type: disc; margin-bottom: 1rem; padding-left: 1rem; }
+        .blog-content li { margin-bottom: 0.5rem; }
+        .blog-content a { color: #fed7aa; font-weight: 600; }
+        .blog-content a:hover { text-decoration: underline; }
+        .blog-content h1, .blog-content h2, .blog-content strong { color: white; }
+
+        .progress-bar-bg { background-color: rgba(0,0,0,0.1); }
+        .progress-bar-fill {
+            background-color: #f97316; /* orange-500 */
+            transition: width 0.5s ease-out;
+        }
+
+        .confetti-background {
+            background-image:
+                radial-gradient(circle at 15% 50%, #fde68a, transparent 20%),
+                radial-gradient(circle at 85% 30%, #a7f3d0, transparent 20%),
+                radial-gradient(circle at 70% 80%, #fecaca, transparent 20%),
+                radial-gradient(circle at 30% 20%, #bfdbfe, transparent 20%);
+        }
+        
+        .music-sidebar {
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            transform: translateX(100%);
+        }
+        .music-sidebar.is-open {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="video-bg-container" class="fixed top-0 left-0 w-full h-full -z-10 hidden">
+        <video autoplay loop muted playsinline class="w-full h-full object-cover">
+            <source src="https://cdn.jsdelivr.net/gh/nayantalukdar7777-devotial/bgofmeditation/ezgif-13faa31249b3b1.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="absolute inset-0 bg-black opacity-50"></div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="fixed inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm p-4">
+        <i class="gg-loader animate-spin text-orange-500" style="--ggs:3"></i>
+    </div>
+
+    <!-- App Container -->
+    <div id="app-container" class="hidden">
+        
+        <!-- Top Bar -->
+        <div class="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-lg shadow-md z-40">
+            <div class="w-full px-6 md:px-10 py-2 flex justify-between items-center">
+                <span class="font-lora text-xl font-bold text-orange-800">Devotial</span>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-2">
+                    <button id="meditation-view-btn" class="text-sm py-2 px-4 font-semibold rounded-lg shadow-sm transition-all">Meditation</button>
+                    <button id="counter-view-btn" class="text-sm py-2 px-4 font-semibold rounded-lg shadow-sm transition-all">Counter</button>
+                    <button id="dashboard-view-btn" class="text-sm py-2 px-4 font-semibold rounded-lg shadow-sm transition-all">Dashboard</button>
+                    <button id="blog-view-btn" class="text-sm py-2 px-4 font-semibold rounded-lg shadow-sm transition-all">Blogs</button>
+                    <button id="about-us-view-btn" class="text-sm py-2 px-4 font-semibold rounded-lg shadow-sm transition-all">About Us</button>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="p-2 rounded-md text-orange-700 hover:text-orange-900 hover:bg-orange-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-orange-500">
+                        <span class="sr-only">Open main menu</span>
+                        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile menu, show/hide based on menu state. -->
+            <div id="mobile-menu" class="hidden md:hidden bg-white/95 backdrop-blur-lg">
+                <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                    <button id="mobile-meditation-view-btn" class="w-full text-left block px-3 py-2 rounded-md text-base font-medium text-orange-800 hover:text-orange-900 hover:bg-orange-100">Meditation</button>
+                    <button id="mobile-counter-view-btn" class="w-full text-left block px-3 py-2 rounded-md text-base font-medium text-orange-800 hover:text-orange-900 hover:bg-orange-100">Counter</button>
+                    <button id="mobile-dashboard-view-btn" class="w-full text-left block px-3 py-2 rounded-md text-base font-medium text-orange-800 hover:text-orange-900 hover:bg-orange-100">Dashboard</button>
+                    <button id="mobile-blog-view-btn" class="w-full text-left block px-3 py-2 rounded-md text-base font-medium text-orange-800 hover:text-orange-900 hover:bg-orange-100">Blogs</button>
+                    <button id="mobile-about-us-view-btn" class="w-full text-left block px-3 py-2 rounded-md text-base font-medium text-orange-800 hover:text-orange-900 hover:bg-orange-100">About Us</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Japa Counter View -->
+        <div id="japa-counter-view" class="view-container">
+            <div class="min-h-screen flex flex-col items-center justify-start md:justify-center p-4 pt-24 md:pt-16">
+                <header class="text-center mb-6 md:mb-8 fade-in-up">
+                    <h1 class="text-5xl md:text-6xl font-lora font-bold text-orange-800">Devotial</h1>
+                    <p class="text-orange-700 mt-2 text-lg">ॐ Nam Japa Sadhana ॐ</p>
+                </header>
+                <main class="w-full max-w-md mx-auto flex flex-col items-center">
+                    <div id="japa-button" class="w-64 h-64 md:w-72 md:h-72 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex flex-col items-center justify-center cursor-pointer select-none shadow-2xl japa-btn-anim scale-in-anim">
+                        <span class="text-white text-6xl md:text-7xl font-bold" id="current-japa-count">0</span>
+                        <span class="text-white opacity-80 text-lg">Tap to Chant</span>
+                    </div>
+
+                    <div id="target-progress-container" class="w-full mt-8 hidden">
+                        <div class="flex justify-between items-center mb-1 text-sm font-medium text-orange-700">
+                            <span>Daily Goal</span>
+                            <span id="target-progress-text">0 / 0</span>
+                        </div>
+                        <div class="w-full progress-bar-bg rounded-full h-2.5">
+                            <div id="target-progress-bar" class="progress-bar-fill h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 w-full mt-8">
+                        <div class="stat-card-light p-4 rounded-2xl text-center shadow-lg fade-in-up" style="animation-delay: 0.2s;">
+                            <h2 class="font-semibold text-orange-800">Mala Japa</h2>
+                            <p class="text-4xl font-bold text-orange-600 mt-1" id="mala-japa-count">0</p>
+                        </div>
+                        <div class="stat-card-light p-4 rounded-2xl text-center shadow-lg fade-in-up" style="animation-delay: 0.3s;">
+                            <h2 class="font-semibold text-orange-800">Total Japa</h2>
+                            <p class="text-4xl font-bold text-orange-600 mt-1" id="total-japa-count">0</p>
+                        </div>
+                    </div>
+                     <div class="flex items-center justify-center gap-4 w-full mt-8 fade-in-up" style="animation-delay: 0.4s;">
+                        <button id="reset-session-btn" class="w-1/2 py-3 px-4 bg-orange-100 text-orange-800 font-semibold rounded-xl shadow-md hover:bg-orange-200 transition-all duration-200 hover:scale-105">
+                            Reset Session
+                        </button>
+                        <button id="set-target-btn" class="w-1/2 py-3 px-4 bg-orange-100 text-orange-800 font-semibold rounded-xl shadow-md hover:bg-orange-200 transition-all duration-200 hover:scale-105">
+                            Set Target
+                        </button>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="hidden view-container">
+            <div class="min-h-screen flex flex-col items-center p-4 pt-20">
+                <div class="w-full max-w-3xl relative text-center mb-2">
+                    <h1 class="text-4xl font-lora font-bold text-white">Dashboard</h1>
+                    <div class="absolute top-0 right-0 h-full flex items-center">
+                        <div class="relative">
+                            <button id="dashboard-menu-btn" class="p-2 rounded-full hover:bg-white/20">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                            </button>
+                            <div id="dashboard-menu" class="absolute right-0 mt-2 w-48 bg-white/95 backdrop-blur-sm rounded-lg shadow-xl hidden origin-top-right z-50">
+                                <a href="#" id="show-stats-btn" class="block px-4 py-2 text-sm font-medium text-gray-800 hover:bg-orange-100">Statistics</a>
+                                <a href="#" id="show-achievements-btn" class="block px-4 py-2 text-sm font-medium text-gray-800 hover:bg-orange-100">Achievements</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2 text-white/80 mb-4 fade-in-up">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="text-sm">Dashboard shows you the progress of Name Chanting</span>
+                </div>
+                
+                <div id="statistics-pane" class="w-full max-w-3xl glass-card rounded-2xl p-6">
+                    <div id="real-time-clock" class="text-center mb-6 pb-4 border-b border-white/30 fade-in-up">
+                        <p class="text-lg font-semibold text-white" id="date-display"></p>
+                        <p class="text-4xl font-bold text-white font-mono" id="time-display">00:00:00</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="stat-box p-4 rounded-xl fade-in-up" style="animation-delay: 0.2s;"><h3 class="font-bold text-white text-lg text-center pb-2 border-b border-white/30">Today's Sadhana</h3><div class="flex justify-around text-center mt-4"><div><p class="text-3xl font-bold text-white" id="daily-japa-stat">0</p><p class="text-sm text-white/80">Nam Japa</p></div><div><p class="text-3xl font-bold text-white" id="daily-mala-stat">0</p><p class="text-sm text-white/80">Mala Japa</p></div></div></div>
+                        <div class="stat-box p-4 rounded-xl fade-in-up" style="animation-delay: 0.3s;"><h3 class="font-bold text-white text-lg text-center pb-2 border-b border-white/30">This Month's Sadhana</h3><div class="flex justify-around text-center mt-4"><div><p class="text-3xl font-bold text-white" id="monthly-japa-stat">0</p><p class="text-sm text-white/80">Nam Japa</p></div><div><p class="text-3xl font-bold text-white" id="monthly-mala-stat">0</p><p class="text-sm text-white/80">Mala Japa</p></div></div></div>
+                    </div>
+                    <div class="stat-box p-4 rounded-xl mt-4 fade-in-up" style="animation-delay: 0.4s;"><h3 class="font-bold text-white text-lg text-center pb-2 border-b border-white/30">Lifetime Sadhana</h3><div class="flex justify-around text-center mt-4"><div><p class="text-3xl font-bold text-white" id="lifetime-japa-stat">0</p><p class="text-sm text-white/80">Nam Japa</p></div><div><p class="text-3xl font-bold text-white" id="lifetime-mala-stat">0</p><p class="text-sm text-white/80">Mala Japa</p></div></div></div>
+                     <div class="text-center mt-6 fade-in-up" style="animation-delay: 0.5s;">
+                        <button id="clear-all-btn" class="py-2 px-5 bg-red-500/20 text-red-100 font-semibold rounded-lg border border-red-200/50 hover:bg-red-500/40 transition-colors">
+                            Clear All Data
+                        </button>
+                    </div>
+                </div>
+
+                <div id="achievements-pane" class="w-full max-w-3xl hidden"><div id="achievements-container" class="space-y-6"></div></div>
+            </div>
+        </div>
+        
+        <!-- Meditation View -->
+        <div id="meditation-view" class="hidden view-container">
+            <div class="min-h-screen flex flex-col items-center justify-start md:justify-center p-4 pt-24 md:pt-20 text-white">
+                <div class="text-5xl md:text-6xl font-dancing-script font-bold text-white/90 text-center mb-4 fade-in-up" style="text-shadow: 2px 2px 10px rgba(0,0,0,0.7);">
+                    <span>Devotial</span><br>
+                    <span class="ml-6 md:ml-8">Meditation</span>
+                </div>
+                <p id="quote-display" class="quote-text text-center italic text-white/80 max-w-xl mx-auto mb-6 h-32 md:h-24 flex items-center justify-center" style="animation-delay: 0.2s;">
+                    <!-- Quotes will be injected here by JavaScript -->
+                </p>
+                
+                <div class="w-full max-w-lg glass-card rounded-2xl p-6 md:p-8 relative">
+                    <div class="text-center">
+                        <p class="text-lg text-white/80">Meditation Timer</p>
+                        <p id="meditation-timer-display" class="text-7xl md:text-8xl font-mono font-bold my-4" style="text-shadow: 1px 1px 4px rgba(0,0,0,0.2);">00:00</p>
+                    </div>
+                    <div class="flex items-center justify-center gap-4 mt-6">
+                        <button id="set-meditation-timer-btn" class="w-1/2 py-3 px-4 bg-blue-500 text-white font-semibold rounded-xl shadow-md hover:bg-blue-600 transition-all duration-200">Set Timer</button>
+                        <button id="start-meditation-btn" class="w-1/2 py-3 px-4 bg-green-500 text-white font-semibold rounded-xl shadow-md hover:bg-green-600 transition-all duration-200">Start</button>
+                        <button id="stop-meditation-btn" class="w-1/2 py-3 px-4 bg-red-500 text-white font-semibold rounded-xl shadow-md hover:bg-red-600 transition-all duration-200 hidden">Stop</button>
+                    </div>
+                    <div class="mt-6 border-t border-white/20 pt-6">
+                         <div class="relative inline-block text-left w-full">
+                            <button id="guided-meditation-btn" class="w-full py-3 px-4 bg-purple-500 text-white font-semibold rounded-xl shadow-md hover:bg-purple-600 transition-all duration-200 flex items-center justify-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                Ambient Music Meditation
+                            </button>
+                            <div id="guided-meditation-dropdown" class="absolute bottom-full mb-2 w-full origin-bottom-right bg-white/95 backdrop-blur-sm rounded-lg shadow-xl hidden z-50">
+                                <a href="#" data-track-id="1" class="guided-track-item block px-4 py-3 text-sm font-medium text-gray-800 hover:bg-orange-100 rounded-t-lg">1 Minute 21 Seconds Magical Meditation</a>
+                                <a href="#" data-track-id="2" class="guided-track-item block px-4 py-3 text-sm font-medium text-gray-800 hover:bg-orange-100">10 Minute Relaxing Meditation</a>
+                                <a href="#" data-track-id="3" class="guided-track-item block px-4 py-3 text-sm font-medium text-gray-800 hover:bg-orange-100">20 Minute Forest Meditation</a>
+                                <a href="#" data-track-id="7" class="guided-track-item block px-4 py-3 text-sm font-medium text-gray-800 hover:bg-orange-100 rounded-b-lg">10 Minutes 10 Seconds Morning Energy</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                         <div class="relative inline-block text-left w-full">
+                            <button id="nature-sound-btn" class="w-full py-3 px-4 bg-green-500 text-white font-semibold rounded-xl shadow-md hover:bg-green-600 transition-all duration-200 flex items-center justify-center gap-2">
+                                <img src="https://i.postimg.cc/fRNXYdQs/nature-icon-tree-icon-png-favpng-Ha-Xpzd-W5n-WMu26-H4-Sctqn-Qi-E1-removebg-preview.png" alt="Nature Icon" class="w-6 h-6">
+                                Nature Sound Meditation
+                            </button>
+                            <div id="nature-sound-dropdown" class="absolute bottom-full mb-2 w-full origin-bottom-right bg-white/95 backdrop-blur-sm rounded-lg shadow-xl hidden z-50">
+                                <a href="#" data-track-id="4" class="nature-track-item block px-4 py-3 text-sm font-medium text-gray-800 hover:bg-orange-100 rounded-t-lg">8 Minute Rain Meditation for Instant Calm</a>
+                                <a href="#" data-track-id="5" class="nature-track-item block px-4 py-3 text-sm font-medium text-gray-800 hover:bg-orange-100">5 minute 10 seconds Mountain Forest music</a>
+                                <a href="#" data-track-id="6" class="nature-track-item block px-4 py-3 text-sm font-medium text-gray-800 hover:bg-orange-100 rounded-b-lg">5 Minutes 23 Seconds Realistic Meditation with Sound Effects</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meditation Completion Flash -->
+                
+                <!-- Pre-Meditation Flash -->
+                
+            </div>
+        </div>
+
+        <div id="blog-list-view" class="hidden view-container"><div class="min-h-screen w-full flex flex-col items-center p-4 pt-24"><h1 class="text-4xl font-lora font-bold text-white mb-8">Devotial Blogs</h1><div id="blog-list-container" class="w-full max-w-3xl space-y-6"></div></div></div>
+        <div id="blog-post-view" class="hidden view-container"><div class="min-h-screen w-full flex flex-col items-center p-4 pt-24"><div class="w-full max-w-3xl"><button id="back-to-blogs-btn" class="mb-6 text-white/80 hover:text-white font-semibold">&larr; Back to All Blogs</button><div class="glass-card p-8 rounded-2xl"><article id="blog-post-content" class="blog-content"></article></div></div></div></div>
+        
+        <!-- About Us View -->
+        <div id="about-us-view" class="hidden view-container">
+            <div class="min-h-screen w-full flex flex-col items-center justify-center p-4 pt-24">
+                <div class="w-full max-w-3xl glass-card p-8 md:p-12 rounded-2xl relative">
+                    <a href="https://form.svhrt.com/68b336cc827c01cec8fdeb3e" target="_blank" rel="noopener noreferrer" id="contact-us-btn" class="absolute top-4 right-4 py-2 px-4 bg-indigo-500 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-600 transition-colors text-sm">Contact Us</a>
+                    <img src="https://i.postimg.cc/PJPkGxGg/Gemini-Generated-Image-hvncvhvncvhvncvh.png" alt="Devotial Icon" class="mx-auto w-48 h-48 rounded-2xl mb-10 shadow-lg border-4 border-white/50 object-cover">
+                    <h1 class="font-lora text-4xl font-bold text-white text-center mb-8">About Us</h1>
+                    <div class="text-white/90 space-y-6 text-lg leading-relaxed text-left">
+                        <p>Devotial aspires to be a SaaS platform dedicated to spirituality and wellness, offering multiple verticals designed to enhance one’s spiritual and religious journey in today’s digital age. We believe technology should support—not replace—the natural essence of spiritual practice.</p>
+                        <p>Born from a simple idea and shaped through experimentation with existing digital tools, Devotial was created to remove barriers for working professionals, students, and anyone who spends much of their day on screens. For them, spiritual practices like meditation and Nam Japa should not feel like an interruption or obstacle. Instead, they should seamlessly blend into daily life.</p>
+                        <p>Currently in its prototype and beta testing stage, Devotial is focused on two core verticals—Meditation and Nam Japa. We aim to integrate meaningful features that allow users to track, sustain, and grow in their practice with ease.</p>
+                        <p>Founded by Nayandeep Talukdar, Devotial is committed to listening to users’ experiences and feedback. The future direction of the platform will be shaped by this valuable input.</p>
+                        <p>We are open to collaborations with brands, NGOs, institutions, and volunteers who share our vision of making spirituality accessible and impactful in the modern world. Together, we can create tools that not only support individual growth but also bring a positive contribution to society.</p>
+                        
+                        <div class="pt-6 border-t border-white/30">
+                            <h2 class="font-lora text-3xl font-bold text-white text-center mb-4">Mission</h2>
+                            <p class="text-center">To empower individuals to sustain and deepen their spiritual practices through accessible, user-friendly digital tools—bridging the gap between tradition and technology without losing authenticity.</p>
+                        </div>
+
+                        <div class="pt-6 border-t border-white/30">
+                            <h2 class="font-lora text-3xl font-bold text-white text-center mb-4">Vision</h2>
+                            <p class="text-center">To evolve into a comprehensive spiritual SaaS ecosystem, expanding into multiple verticals including e-commerce for spiritual products, astrological and spiritual consultancy, coaching services, and advanced digital applications. Our vision is to become a trusted partner for individuals on their journey of spiritual progress, while fostering community, accessibility, and impact.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+    <div id="target-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center scale-in-anim"><h3 class="text-xl font-bold text-gray-800">Set Your Daily Target</h3><div class="text-left my-4 space-y-4"><div><label for="mala-target-select" class="block text-sm font-medium text-gray-700">Mala Jap</label><select id="mala-target-select" class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-orange-500 focus:border-orange-500"><option value="1">1 Mala</option><option value="2">2 Malas</option><option value="3">3 Malas</option><option value="4">4 Malas</option><option value="5">5 Malas</option><option value="6">6 Malas</option><option value="7">7 Malas</option><option value="8">8 Malas</option><option value="9">9 Malas</option><option value="10">10 Malas</option><option value="11">11 Malas</option></select></div><div><label for="chant-target-input" class="block text-sm font-medium text-gray-700">Number of Chants</label><input type="text" id="chant-target-input" value="108" class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-gray-100 rounded-md shadow-sm" readonly></div></div><div class="flex gap-4 mt-6"><button id="cancel-target-btn" class="w-full py-2 px-4 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 transition-colors">Cancel</button><button id="confirm-target-btn" class="w-full py-2 px-4 bg-orange-500 text-white font-semibold rounded-lg hover:bg-orange-600 transition-colors">Confirm</button></div></div></div>
+    <div id="confirmation-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center"><h3 class="text-xl font-bold text-gray-800">Are you sure?</h3><p class="text-gray-600 mt-2">You will lose all your progress records. This action cannot be undone.</p><div class="flex gap-4 mt-6"><button id="cancel-clear-btn" class="w-full py-2 px-4 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 transition-colors">Cancel</button><button id="confirm-clear-btn" class="w-full py-2 px-4 bg-red-500 text-white font-semibold rounded-lg hover:bg-red-600 transition-colors">Yes, Clear All</button></div></div></div>
+    <div id="achievement-toast" class="fixed inset-0 z-50 flex items-center justify-end p-4 pointer-events-none hidden">
+        <div id="achievement-toast-content" class="bg-gradient-to-br from-green-400 to-teal-500 text-white p-4 rounded-xl shadow-2xl flex items-center space-x-4 w-full max-w-sm pointer-events-auto">
+            <div><i class="gg-award" style="--ggs:2"></i></div>
+            <div id="toast-message" class="flex-1"></div>
+        </div>
+    </div>
+    <div id="target-complete-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden"><div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-8 text-center confetti-background scale-in-anim"><div class="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center"><svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></div><h3 class="text-2xl font-bold text-gray-800 mt-4">Target Complete!</h3><p class="text-gray-600 mt-2">Well done on completing your daily goal. Your dedication is inspiring!</p></div></div>
+    
+    <!-- Meditation Timer Modal -->
+    <div id="meditation-timer-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center scale-in-anim">
+            <h3 class="text-xl font-bold text-gray-800">Set Meditation Time</h3>
+            <p class="text-gray-600 mt-2">Set a countdown timer for your session.</p>
+            <div class="my-6">
+                <input id="meditation-time-slider" type="range" min="1" max="60" value="10" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                <p class="text-center font-bold text-2xl text-gray-800 mt-2"><span id="meditation-time-label">10</span> minutes</p>
+            </div>
+            <div class="flex gap-4 mt-6">
+                <button id="cancel-meditation-timer-btn" class="w-full py-2 px-4 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 transition-colors">Cancel</button>
+                <button id="confirm-meditation-timer-btn" class="w-full py-2 px-4 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition-colors">Set</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Meditation Completion Flash -->
+    <div id="meditation-complete-flash" class="fixed inset-0 z-20 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+        <div class="text-center bg-white/90 p-8 rounded-2xl shadow-2xl">
+            <h2 id="flash-title" class="text-3xl font-bold text-green-600">Meditation Complete!</h2>
+            <p id="flash-details" class="mt-2 text-gray-700"></p>
+        </div>
+    </div>
+    
+    <!-- Pre-Meditation Flash -->
+    <div id="pre-meditation-flash" class="fixed inset-0 z-30 flex items-center justify-center bg-black/60 backdrop-blur-md hidden">
+        <div class="text-center bg-white/95 p-8 rounded-2xl shadow-2xl max-w-sm mx-4 scale-in-anim">
+            <svg class="w-16 h-16 mx-auto text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            <h2 class="text-2xl font-bold text-gray-800 mt-4">Prepare for Meditation</h2>
+            <p class="text-gray-600 mt-2">The session will begin shortly. Please take your position and calm yourself. Happy meditating!</p>
+        </div>
+    </div>
+
+    <!-- Music Player -->
+    <button id="music-fab" class="fixed bottom-5 right-5 z-40 w-14 h-14 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full shadow-lg flex items-center justify-center text-white hover:scale-110 transition-transform hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-13c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" /></svg>
+    </button>
+    <div id="music-sidebar" class="fixed top-0 right-0 h-full w-80 bg-white/95 backdrop-blur-lg shadow-2xl z-50 p-6 flex flex-col music-sidebar">
+        <button id="close-music-sidebar" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+        <div class="text-center mt-4">
+             <img src="https://i.postimg.cc/QCDfdmf3/6b27d8a33e9e1ba989551786f61445db.jpg" alt="Meditation Icon" class="w-32 h-32 mx-auto rounded-full shadow-lg border-4 border-white object-cover">
+            <p class="font-playfair italic text-gray-600 mt-6 px-4">"Naam Japa is the fire that burns sins, the lamp that lights wisdom, and the path that leads the soul home."</p>
+        </div>
+        <div class="mt-auto">
+            <div class="text-center mb-2">
+                <p id="track-title" class="font-bold text-gray-800">Nam Japa Deep Concentration</p>
+            </div>
+            <input type="range" id="music-progress" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer" value="0" step="1" min="0">
+             <div class="flex justify-between text-xs font-mono text-gray-500 mt-1">
+                <span id="current-time">00:00</span>
+                <span id="total-duration">00:00</span>
+            </div>
+            <div class="flex items-center justify-center mt-4">
+                <audio id="audio-player" loop></audio>
+                <button id="play-pause-btn" class="w-14 h-14 bg-purple-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-purple-600 transition-colors">
+                    <svg id="play-icon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /></svg>
+                    <svg id="pause-icon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6" /></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, query, where, getDocs, writeBatch, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-japa-app-final';
+        
+        let firebaseConfigString;
+        const loadingSpinner = document.getElementById('loading-spinner');
+
+        if (typeof __firebase_config !== 'undefined') {
+            firebaseConfigString = __firebase_config;
+        } else {
+            // Fallback for running outside the intended environment
+            firebaseConfigString = JSON.stringify({
+                apiKey: "AIzaSyDaqodrqBYRfeEkQU0L7LC1t0n-8mqIzHw",
+                authDomain: "nam-japa-re.firebaseapp.com",
+                projectId: "nam-japa-re",
+                storageBucket: "nam-japa-re.firebasestorage.app",
+                messagingSenderId: "1043905833114",
+                appId: "1:1043905833114:web:b209e3dbb0488309665723",
+                measurementId: "G-TKCP3KRXY0"
+            });
+        }
+        
+        initializeAppCore();
+        
+        async function initializeAppCore() {
+            const achievements = {
+            lifetime: [
+                { threshold: 108,   title: "Jap Sādhak",      desc: "Seeker of Japa",              icon: `<img src="https://i.postimg.cc/GpFL0FyT/unnamed-1.png" class="w-8 h-8" alt="Jap Sādhak Icon">` },
+                { threshold: 540,   title: "Nāma Vratī",        desc: "Disciplined in the Divine Name", icon: `<img src="https://i.postimg.cc/QN5Rf8cV/Gemini-Generated-Image-oaqixaoaqixaoaqi.png" class="w-8 h-8" alt="Nāma Vratī Icon">` },
+                { threshold: 1188,  title: "Mantra Dīpta",      desc: "Illuminated by the Mantra", icon: `<img src="https://i.postimg.cc/L8y7JnFQ/Gemini-Generated-Image-oaqixaoaqixaoaqi-1.png" class="w-8 h-8" alt="Mantra Dīpta Icon">` },
+                { threshold: 5400,  title: "Bhakti Ratna",      desc: "Gem of Devotion",       icon: `<img src="https://i.postimg.cc/9MByfwvr/Gemini-Generated-Image-oaqixaoaqixaoaqi-2.png" class="w-8 h-8" alt="Bhakti Ratna Icon">` },
+                { threshold: 10800, title: "Nāma Siddha",       desc: "Perfected in the Divine Name", icon: `<img src="https://i.postimg.cc/XJNpQHzY/Gemini-Generated-Image-oaqixaoaqixaoaqi-4.png" class="w-8 h-8" alt="Nāma Siddha Icon">` },
+                { threshold: 27000, title: "Nāma Yogi",         desc: "One United with the Divine Name", icon: `<img src="https://i.postimg.cc/cJtSZQtB/Gemini-Generated-Image-7p5r827p5r827p5r.png" class="w-8 h-8" alt="Nāma Yogi Icon">` }
+            ],
+            daily: [
+                { threshold: 108,   title: "Dina-Sādhak",       desc: "Daily Practitioner",      icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-cyan-500" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>` },
+                { threshold: 1188,  title: "Dina-Tapasvī",      desc: "Daily Ascetic of Japa", icon: `<svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-indigo-500" viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 11.25c.62 0 1.12.5 1.12 1.12s-.5 1.12-1.12 1.12-1.12-.5-1.12-1.12.5-1.12 1.12-1.12zm0-4.5c.62 0 1.12.5 1.12 1.12S5.12 9 4.5 9s-1.12-.5-1.12-1.12.5-1.12 1.12-1.12zM9 13.5c0-.62-.5-1.12-1.12-1.12s-1.12.5-1.12 1.12.5 1.12 1.12 1.12S9 14.12 9 13.5zm0-4.5c0-.62-.5-1.12-1.12-1.12S6.75 8.38 6.75 9s.5 1.12 1.12 1.12S9 9.62 9 9zm6.75-1.12c.62 0 1.12.5 1.12 1.12s-.5 1.12-1.12 1.12-1.12-.5-1.12-1.12.5-1.12 1.12-1.12zm0 4.5c.62 0 1.12.5 1.12 1.12s-.5 1.12-1.12 1.12-1.12-.5-1.12-1.12.5-1.12 1.12-1.12zm-4.5 3.38c.62 0 1.12.5 1.12 1.12s-.5 1.12-1.12 1.12-1.12-.5-1.12-1.12.5-1.12 1.12-1.12zm0-4.5c.62 0 1.12.5 1.12 1.12s-.5 1.12-1.12 1.12-1.12-.5-1.12-1.12.5-1.12 1.12-1.12z"/></svg>` }
+            ]
+            };
+            const blogPosts = {
+                'post1': { title: 'The Power of Meditation: A Journey Within', excerpt: 'In today’s fast-moving world, our minds are often overwhelmed with endless thoughts, notifications, and responsibilities...', content: `<h1 class="font-lora text-4xl font-extrabold mb-6 text-center">The Power of Meditation: A Journey Within</h1><div class="clearfix"><img src="https://i.postimg.cc/vHy6dw9h/877241.jpg" alt="Meditating Figure Icon" class="float-left mr-6 mb-4 max-w-full h-auto rounded-lg shadow-md border-2 border-white object-cover"><p>In today’s fast-moving world, our minds are often overwhelmed with endless thoughts, notifications, and responsibilities. Amidst this constant noise, meditation offers a rare pause — a chance to breathe, reconnect, and find balance.</p><p><strong>What is Meditation?</strong></p><p>At its core, meditation is the practice of training the mind to be still, aware, and present. It’s not about “emptying the mind,” but about observing thoughts without judgment and gently guiding attention back to the present moment. For centuries, spiritual seekers, monks, and yogis have used meditation as a tool for inner growth. Today, science also confirms its benefits for mental, emotional, and even physical well-being.</p></div><p><strong>Benefits of Meditation</strong></p><ul><li><strong>Reduces Stress & Anxiety</strong> – Meditation lowers cortisol levels, helping you manage stress.</li><li><strong>Improves Focus</strong> – Regular practice sharpens attention and boosts productivity.</li><li><strong>Emotional Balance</strong> – It cultivates calmness, patience, and better self-awareness.</li><li><strong>Better Sleep</strong> – Mindful breathing relaxes the nervous system, leading to deeper rest.</li><li><strong>Spiritual Growth</strong> – Beyond health, meditation deepens self-connection and awareness of the divine.</li></ul><p><strong>Simple Ways to Start Meditation</strong></p><ul><li><strong>Find a Quiet Spot</strong> – Sit comfortably in a calm environment.</li><li><strong>Focus on Breath</strong> – Inhale deeply, exhale slowly. Let your breath anchor you.</li><li><strong>Start Small</strong> – Begin with 5–10 minutes daily and gradually increase.</li><li><strong>Use a Mantra or Name Chanting</strong> – Repeating a sacred word or phrase (like Om or a divine name) can deepen concentration.</li><li><strong>Stay Consistent</strong> – The benefits unfold over time with regular practice.</li></ul><p><strong>Meditation in Spiritual Practice</strong></p><p>For many, meditation goes hand in hand with Naam Japa (chanting the divine name). While meditation trains the mind to focus inward, Japa uses repetition to align thoughts with the sacred. Together, they create a powerful path for both inner peace and spiritual progress. Meditation is not an escape from life — it’s a way to experience life more fully. Whether you’re seeking stress relief, better focus, or a deeper spiritual connection, meditation is a timeless practice that meets you where you are. All it takes is a few minutes each day to begin the journey within.</p>`},
+                'post2': { title: 'Why We Do Naam Japa — As Explained by Shri Hit Premanand Ji Maharaj', excerpt: 'Chanting the holy name, or Naam Japa, is considered the heart of spiritual practice in the bhakti tradition...', content: `<h1 class="font-lora text-4xl font-extrabold mb-6 text-center">Why We Do Naam Japa — As Explained by Shri Hit Premanand Ji Maharaj</h1><div class="clearfix"><img src="https://i.postimg.cc/YSrNBpPn/Shri-Hit_Premanand-Govind_Sharan_Ji_Maharaj_002_year_2023_cropped.jpg" alt="Shri Hit Premanand Ji Maharaj" class="float-left mr-6 mb-2 w-32 h-32 rounded-lg shadow-md border-2 border-white object-cover"><p>Chanting the holy name, or Naam Japa, is considered the heart of spiritual practice in the bhakti tradition. Shri Hit Premanand Ji Maharaj often reminds us that the divine Name is not ordinary sound. It carries within itself a power that transforms, purifies, and uplifts the soul in ways that no other practice can.</p><p>Maharaj Ji explains that the holy Name works just like fire. Fire burns whether you touch it knowingly or unknowingly; in the same way, chanting the Name has its effect whether we do it with full concentration or in distraction, with deep emotion or in a casual mood. The Name carries its own inherent divinity, and by repeating it, our sins and impurities naturally burn away.</p></div><p>This is why Naam Japa is considered more powerful than pilgrimages or penances. One may travel to holy places, perform rituals, or take up austerities, but all of these still fall short of the simple act of chanting God’s Name. It is the highest penance, the holiest pilgrimage, and the most accessible path—open to everyone, everywhere.</p><p>Yet Naam Japa does more than just cleanse. Over time, it begins to awaken something deeper: divine love and wisdom. As one continues chanting, devotion starts to blossom in the heart. The mind becomes steady, wisdom arises, and the soul begins to feel the presence of God in all aspects of life. Maharaj Ji beautifully describes how this practice gradually leads to a direct experience of the divine.</p><p>In fact, he has even outlined how chanting in large numbers brings about specific inner transformations. With fifty million chants, intelligence and spiritual wisdom awaken. Seventy million chants bring purity and protect from worldly distractions. At eighty million chants, fear of death itself dissolves and the soul becomes firmly rooted in truth. Ninety million chants can grant a tangible vision of the divine, where whatever the devotee speaks begins to manifest. At one hundred million, all karmas are burned away. By the time one reaches one hundred and ten to one hundred and thirty million repetitions, the soul is lifted into divine play itself, attaining mastery over spiritual faculties and even granting liberation not only for oneself but also for others.</p><p>This progression shows how Naam Japa is not just symbolic or ritualistic—it is a living, measurable path of transformation. But even without counting, the simple act of repeating the Name daily works like meditation. Devotees often describe how overthinking slows down, negative thoughts fade, and a quiet strength emerges in the heart. The Name becomes a companion, a source of spiritual energy that keeps guiding one forward.</p><p>In the end, the teaching is simple: there is nothing equal to chanting the holy Name. Whether you do it quietly in your heart, aloud with a group, or silently while working, it never goes in vain. The Name carries you, protects you, purifies you, and ultimately reveals to you the presence of God Himself.</p><div class="mt-10 pt-4 border-t border-white/30"><p class="font-bold">Sources:</p><ul><li><a href="https://bhajanmarg.com/en/faqs-on-naam-jap/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">Bhajan Marg – FAQs on Naam Japa</a></li><li><a href="https://bhajanmarg.com/en/how-much-chanting-of-holy-name-to-fulfill-desires/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">Bhajan Marg – How Much Naam Japa to Fulfill Desires</a></li><li><a href="https://www.thedailyjagran.com/spiritual/10-million-to-130-million-how-much-naam-jaap-or-chanting-can-help-fulfil-your-desires-premanand-ji-maharaj-explains-10237942?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">The Daily Jagran – Premanand Ji Maharaj Explains</a></li><li><a href="https://www.reddit.com/r/hinduism/comments/1mes2pw/regarding_naam_jap_practice_by_premanand_ji/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">Reddit Discussion on Naam Japa</a></li></ul></div>` },
+                'post3': { title: 'How an Online Naam Japa Counter Helps You Stay Consistent', excerpt: 'Chanting the holy Name every day is one of the simplest and most powerful practices a devotee can take up...', content: `<h1 class="!text-white font-lora text-4xl font-extrabold mb-6 text-center">How an Online Naam Japa Counter Helps You Stay Consistent</h1><div class="clearfix"><img src="https://i.postimg.cc/gJD2FWfD/Gemini-Generated-Image-poz69wpoz69wpoz6.png" alt="Online Japa Counter" class="float-left mr-6 mb-4 w-64 h-64 rounded-lg shadow-md border-2 border-white object-cover"><p>Chanting the holy Name every day is one of the simplest and most powerful practices a devotee can take up. But anyone who has tried to keep a steady count knows how difficult it can get—sometimes the mind wanders, sometimes we lose track, and sometimes we simply forget how much we have done. That’s where an Internet-based Naam Japa Counter can become a devotee’s gentle companion.</p><p>By using an online counter, the devotee no longer has to struggle with mental calculations or worry about missing the daily target. Each chant is counted automatically, and the progress is stored safely. Whether on a phone, laptop, or tablet, the counter keeps a strict and transparent record. This makes it easy to fulfill one’s daily commitment without distraction.</p></div><p>The benefit of such a tool is not only convenience but also discipline. When the numbers are tracked clearly, the devotee feels encouraged to complete the goal, just like a spiritual diary that holds one accountable. Over time, this habit strengthens consistency, turning Naam Japa into a steady part of everyday life.</p><p>In the end, an online counter does not replace devotion—it simply makes the path lighter to walk. By taking care of the numbers, it frees the heart to focus fully on what truly matters: the sweetness of chanting the Lord’s Name.</p>` },
+                'post4': { title: 'The Timeless Power of Naam Japa', excerpt: 'Naam Japa literally means “repetition of the Name.” It can be done silently in the mind, softly on the lips, or aloud with devotion...', content: `<h1 class="font-lora text-4xl font-extrabold mb-6 text-center">The Timeless Power of Naam Japa</h1><div class="clearfix"><img src="https://i.postimg.cc/g0hmbtCk/Benefits-Of-Naam-Japa.png" alt="Benefits of Naam Japa" class="float-left mr-6 mb-2 w-48 h-auto rounded-lg shadow-md border-2 border-white"><p><strong>What is Naam Japa?</strong></p><p>Naam Japa literally means “repetition of the Name.” It can be done silently in the mind, softly on the lips, or aloud with devotion. Just as fire burns whether we touch it knowingly or unknowingly, the holy Name purifies whether we chant with full focus or with a wandering mind. The power lies in the Name itself.</p><p><strong>Benefits of Naam Japa</strong></p><p>The benefits of chanting God’s Name daily go far beyond ritual. According to scriptures and saints:</p><ul><li>It burns sins and cleanses the heart.</li><li>It is considered the highest penance and holiest pilgrimage.</li><li>Daily chanting awakens peace, focus, and spiritual wisdom.</li><li>Over time, Naam Japa can even grant divine vision and liberation.</li></ul><p>Modern devotees also report practical benefits—less overthinking, relief from anxiety, and a sense of calm that no worldly practice can offer.</p></div><p><strong>Tracking Your Daily Japa with Digital Tools</strong></p><p>One of the biggest challenges in Naam Japa is maintaining discipline. Traditional malas (rosaries) are wonderful, but many devotees lose track of counts or struggle to fulfill daily targets. Here, technology can be a blessing:</p><ul><li>Online Naam Japa Counters or digital mala apps make tracking effortless.</li><li>Your daily count is stored automatically, so you know exactly how much you have completed.</li><li>Strict tracking motivates consistency, helping you reach your spiritual goals step by step.</li></ul><p>In this way, technology supports devotion—it doesn’t replace it. By managing the numbers, it allows the devotee to focus entirely on the sweetness of chanting.</p><p><strong>How to Start Naam Japa Daily</strong></p><ul><li>Fix a simple daily target (for example, one mala of 108 chants).</li><li>Use a physical mala or an online japa counter to stay disciplined.</li><li>Chant with focus, but don’t worry if the mind wanders—the Name itself carries power.</li><li>Gradually increase your target as chanting becomes natural and joyful.</li></ul><p><strong>Conclusion</strong></p><p>Naam Japa is not just a spiritual practice; it is a lifeline for the soul. In today’s fast-moving world, it offers stillness, purity, and connection with the divine. Whether you count on your fingers, use a mala, or rely on a digital Naam Japa counter, what matters most is the sincerity of your heart. Start today, and let the holy Name guide you towards peace and liberation.</p>`},
+                'post5': { title: 'Meditation According to Osho: Awareness Without Effort', excerpt: 'Osho often reminded seekers that meditation is not something you have to do – it is your very nature...', content: `<h1 class="font-lora text-4xl font-extrabold mb-6 text-center">Meditation According to Osho: Awareness Without Effort</h1><div class="clearfix"><img src="https://i.postimg.cc/MpQgbV5f/images-4.jpg" alt="Osho" class="float-left mr-6 mb-2 w-48 h-auto rounded-lg shadow-md border-2 border-white"><p><strong>Meditation Is Natural</strong></p><p>Osho often reminded seekers that meditation is not something you have to do – it is your very nature. For him, meditation simply means awareness. Whatever you do with total awareness becomes meditation. Walking, eating, sitting silently, or even listening to the sounds around you – all can become meditation if you are fully present.</p><p>Osho challenged the idea that meditation requires effort or complicated techniques. He described meditation as awareness without effort – an effortless alertness. Techniques may help prepare the mind, but the essence of meditation is pure presence, being here and now.</p></div><p><strong>Beyond the Mind</strong></p><p>According to Osho, meditation is the doorway beyond the restless mind. Concentration still belongs to the mind, but meditation is “no-mind” – a state of pure consciousness with no content. In this state, thoughts come and go like clouds, but the meditator remains the silent witness.</p></div><p><strong>The Essentials: Relax, Watch, Don’t Judge</strong></p><ul><li>Relaxation – let go of control and effort.</li><li>Watchfulness – observe whatever arises within you.</li><li>No judgment – allow everything to be, without labeling.</li></ul><p>With these, meditation happens naturally and spontaneously.</p><p><strong>Meditation in Daily Life</strong></p><p>For Osho, meditation was not confined to sitting in a few minutes. It is a way of living, a twenty-four-hour flow of awareness. When watchfulness becomes part of your being, even the most ordinary acts – cooking, working, driving – turn into meditation.</p><p><strong>Active Meditations</strong></p><p>Recognizing how restless the modern mind is, Osho created powerful techniques called Active Meditations. Practices like Dynamic Meditation or Nadabrahma help release suppressed energy and prepare for stillness. After the activity, silence comes more easily, and one can rest in pure awareness.</p><p><strong>Living Meditation</strong></p><p>Osho’s vision of meditation is simple yet profound – to stop searching, stop struggling, and simply be aware. Meditation is not separate from life; it is the fragrance of living fully in the present. Through meditation, the individual transforms, and with that transformation, the world itself begins to change.</p>` }
+            };
+            
+            const firebaseConfig = JSON.parse(firebaseConfigString);
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+
+            let userId = null;
+            let userDocRef = null;
+            let todayDocRef = null;
+            let unsubscribeUser = null;
+            let unsubscribeToday = null;
+            let clockInterval = null;
+            let isInitialLoad = true; // Flag to track the initial data load
+            
+            // --- App Container & Body ---
+            const appContainer = document.getElementById('app-container');
+            const bodyEl = document.body;
+
+            // --- Japa Counter Elements ---
+            const japaButton = document.getElementById('japa-button');
+            const currentJapaCountEl = document.getElementById('current-japa-count');
+            const malaJapaCountEl = document.getElementById('mala-japa-count');
+            const totalJapaCountEl = document.getElementById('total-japa-count');
+            const resetSessionBtn = document.getElementById('reset-session-btn');
+            const setTargetBtn = document.getElementById('set-target-btn');
+            const targetModal = document.getElementById('target-modal');
+            const malaTargetSelect = document.getElementById('mala-target-select');
+            const chantTargetInput = document.getElementById('chant-target-input');
+            const confirmTargetBtn = document.getElementById('confirm-target-btn');
+            const cancelTargetBtn = document.getElementById('cancel-target-btn');
+            const targetProgressContainer = document.getElementById('target-progress-container');
+            const targetProgressBar = document.getElementById('target-progress-bar');
+            const targetProgressText = document.getElementById('target-progress-text');
+            const targetCompleteModal = document.getElementById('target-complete-modal');
+
+            // --- Navigation & View Elements ---
+            const videoBgContainer = document.getElementById('video-bg-container');
+            const counterViewBtn = document.getElementById('counter-view-btn');
+            const dashboardViewBtn = document.getElementById('dashboard-view-btn');
+            const meditationView = document.getElementById('meditation-view');
+            const meditationViewBtn = document.getElementById('meditation-view-btn');
+            const blogViewBtn = document.getElementById('blog-view-btn');
+            const aboutUsViewBtn = document.getElementById('about-us-view-btn');
+            const allViews = document.querySelectorAll('.view-container');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileCounterViewBtn = document.getElementById('mobile-counter-view-btn');
+            const mobileDashboardViewBtn = document.getElementById('mobile-dashboard-view-btn');
+            const mobileMeditationViewBtn = document.getElementById('mobile-meditation-view-btn');
+            const mobileBlogViewBtn = document.getElementById('mobile-blog-view-btn');
+            const mobileAboutUsViewBtn = document.getElementById('mobile-about-us-view-btn');
+            
+            // --- Dashboard Elements ---
+            const clearAllBtn = document.getElementById('clear-all-btn');
+            const confirmationModal = document.getElementById('confirmation-modal');
+            const cancelClearBtn = document.getElementById('cancel-clear-btn');
+            const confirmClearBtn = document.getElementById('confirm-clear-btn');
+            const dashboardMenuBtn = document.getElementById('dashboard-menu-btn');
+            const dashboardMenu = document.getElementById('dashboard-menu');
+            const showStatsBtn = document.getElementById('show-stats-btn');
+            const showAchievementsBtn = document.getElementById('show-achievements-btn');
+            const statisticsPane = document.getElementById('statistics-pane');
+            const achievementsPane = document.getElementById('achievements-pane');
+            const achievementsContainer = document.getElementById('achievements-container');
+            const dateDisplay = document.getElementById('date-display');
+            const timeDisplay = document.getElementById('time-display');
+            const dailyJapaStat = document.getElementById('daily-japa-stat');
+            const dailyMalaStat = document.getElementById('daily-mala-stat');
+            const monthlyJapaStat = document.getElementById('monthly-japa-stat');
+            const monthlyMalaStat = document.getElementById('monthly-mala-stat');
+            const lifetimeJapaStat = document.getElementById('lifetime-japa-stat');
+            const lifetimeMalaStat = document.getElementById('lifetime-mala-stat');
+
+            // --- Blog Elements ---
+            const blogListContainer = document.getElementById('blog-list-container');
+            const blogPostContent = document.getElementById('blog-post-content');
+            const backToBlogsBtn = document.getElementById('back-to-blogs-btn');
+
+            // --- Achievement Toast ---
+            const achievementToast = document.getElementById('achievement-toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            // --- Audio Elements ---
+            const meditationBell = new Tone.Player("https://cdn.jsdelivr.net/gh/nayantalukdar7777-devotial/bell-sound/bell-98033.mp3").toDestination();
+            const completionSound = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: "triangle" },
+                envelope: { attack: 0.005, decay: 0.1, sustain: 0.3, release: 1 }
+            }).toDestination();
+            completionSound.volume.value = -9;
+
+            // --- Meditation Page Elements ---
+            const meditationTimerDisplay = document.getElementById('meditation-timer-display');
+            const setMeditationTimerBtn = document.getElementById('set-meditation-timer-btn');
+            const startMeditationBtn = document.getElementById('start-meditation-btn');
+            const stopMeditationBtn = document.getElementById('stop-meditation-btn');
+            const meditationTimerModal = document.getElementById('meditation-timer-modal');
+            const meditationTimeSlider = document.getElementById('meditation-time-slider');
+            const meditationTimeLabel = document.getElementById('meditation-time-label');
+            const confirmMeditationTimerBtn = document.getElementById('confirm-meditation-timer-btn');
+            const cancelMeditationTimerBtn = document.getElementById('cancel-meditation-timer-btn');
+            const meditationCompleteFlash = document.getElementById('meditation-complete-flash');
+            const preMeditationFlash = document.getElementById('pre-meditation-flash');
+            const quoteDisplayEl = document.getElementById('quote-display');
+            const guidedMeditationBtn = document.getElementById('guided-meditation-btn');
+            const guidedMeditationDropdown = document.getElementById('guided-meditation-dropdown');
+            const natureSoundBtn = document.getElementById('nature-sound-btn');
+            const natureSoundDropdown = document.getElementById('nature-sound-dropdown');
+            const guidedMeditationPlayer = new Tone.Player().toDestination();
+
+            // --- Music Player Elements ---
+            const musicFab = document.getElementById('music-fab');
+            const musicSidebar = document.getElementById('music-sidebar');
+            const closeMusicSidebar = document.getElementById('close-music-sidebar');
+            const audioPlayer = document.getElementById('audio-player');
+            const playPauseBtn = document.getElementById('play-pause-btn');
+            const playIcon = document.getElementById('play-icon');
+            const pauseIcon = document.getElementById('pause-icon');
+            const musicProgress = document.getElementById('music-progress');
+            const currentTimeEl = document.getElementById('current-time');
+            const totalDurationEl = document.getElementById('total-duration');
+            const trackTitleEl = document.getElementById('track-title');
+
+            // --- App State ---
+            let appState = { totalJapa: 0, lifetimeLevel: -1 };
+            let todayState = { japa: 0, dailyLevel: -1, targetJapa: 0 };
+            let sessionState = { japa: 0, currentMalaCount: 0 };
+            
+            const getTodayDateString = () => new Date().toISOString().slice(0, 10);
+            
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Authentication failed:", error);
+                loadingSpinner.innerHTML = `<div class="text-center text-red-700 bg-red-100 p-6 rounded-lg shadow-xl max-w-md mx-auto"><h2 class="font-bold text-xl mb-2">Authentication Error</h2><p>Could not sign in to the service. Please try again later.</p></div>`;
+                return;
+            }
+
+
+            onAuthStateChanged(auth, user => {
+                if (user) {
+                    userId = user.uid;
+                    userDocRef = doc(db, `artifacts/${appId}/users/${userId}/japaSummary/summary`);
+                    const todayId = getTodayDateString();
+                    todayDocRef = doc(db, `artifacts/${appId}/users/${userId}/dailyRecords/${todayId}`);
+                    
+                    if (unsubscribeUser) unsubscribeUser();
+                    unsubscribeUser = onSnapshot(userDocRef, (docSnap) => {
+                        if (docSnap.exists()) {
+                            appState = { ...appState, ...docSnap.data() };
+                        } else {
+                            setDoc(userDocRef, appState, { merge: true });
+                        }
+                        updateUI();
+                    });
+
+                    if (unsubscribeToday) unsubscribeToday();
+                    unsubscribeToday = onSnapshot(todayDocRef, (docSnap) => {
+                         if (docSnap.exists()) {
+                            todayState = { ...todayState, ...docSnap.data() };
+                         } else {
+                            const newTodayState = { japa: 0, dailyLevel: -1, targetJapa: 0, month: getTodayDateString().slice(0, 7) };
+                            setDoc(todayDocRef, newTodayState, { merge: true });
+                            todayState = newTodayState;
+                         }
+                         updateUI();
+                         
+                         // Only set the initial view on the very first data load
+                         if (isInitialLoad) {
+                             loadingSpinner.classList.add('hidden');
+                             appContainer.classList.remove('hidden');
+                             showView('meditation', true);
+                             isInitialLoad = false; // Prevent this from running again
+                         }
+                    });
+                }
+            });
+            
+            // --- UI Update Functions ---
+            function updateUI() {
+                if (!todayState) return;
+                currentJapaCountEl.textContent = sessionState.currentMalaCount;
+                malaJapaCountEl.textContent = Math.floor(sessionState.japa / 108);
+                totalJapaCountEl.textContent = sessionState.japa;
+                updateTargetUI();
+            }
+            
+            function updateTargetUI() {
+                if (todayState.targetJapa > 0) {
+                    targetProgressContainer.classList.remove('hidden');
+                    
+                    const japaAtStart = todayState.japaCountAtTargetSet || 0;
+                    const currentTotalJapa = todayState.japa;
+                    const targetTotalJapa = todayState.targetJapa;
+
+                    const chantsSinceSet = Math.max(0, currentTotalJapa - japaAtStart);
+                    const goalSinceSet = targetTotalJapa > japaAtStart ? targetTotalJapa - japaAtStart : 0;
+
+                    let progress = 0;
+                    if (goalSinceSet > 0) {
+                        progress = Math.min((chantsSinceSet / goalSinceSet) * 100, 100);
+                    } else if (targetTotalJapa > 0) {
+                        progress = 100;
+                    }
+
+                    targetProgressBar.style.width = `${progress}%`;
+                    targetProgressText.textContent = `${chantsSinceSet.toLocaleString()} / ${goalSinceSet.toLocaleString()}`;
+
+                } else {
+                    targetProgressContainer.classList.add('hidden');
+                }
+            }
+
+            japaButton.addEventListener('click', () => {
+                sessionState.japa++;
+
+                if (sessionState.currentMalaCount === 108) {
+                    sessionState.currentMalaCount = 1;
+                } else {
+                    sessionState.currentMalaCount++;
+                }
+                
+                updateUI();
+                
+                currentJapaCountEl.classList.add('counter-pop');
+                currentJapaCountEl.addEventListener('animationend', () => currentJapaCountEl.classList.remove('counter-pop'), { once: true });
+                japaButton.classList.add('clicked');
+                setTimeout(() => japaButton.classList.remove('clicked'), 100);
+
+                checkAndNotifyAchievements();
+
+                if (todayState.japa + 1 === todayState.targetJapa && todayState.targetJapa > 0) {
+                    showTargetCompletionModal();
+                }
+                
+                const batch = writeBatch(db);
+                batch.update(userDocRef, { totalJapa: increment(1) });
+                batch.update(todayDocRef, { japa: increment(1) });
+                batch.commit().catch(error => {
+                    console.error("Failed to save japa count:", error);
+                });
+            });
+            
+            function calculateCurrentLevels() {
+                const totalJapa = appState.totalJapa;
+                let lifetimeLevel = -1;
+                for (let i = achievements.lifetime.length - 1; i >= 0; i--) {
+                    if (totalJapa >= achievements.lifetime[i].threshold) { lifetimeLevel = i; break; }
+                }
+                let dailyLevel = -1;
+                for (let i = achievements.daily.length - 1; i >= 0; i--) {
+                    if (todayState.japa >= achievements.daily[i].threshold) { dailyLevel = i; break; }
+                }
+                return { lifetimeLevel, dailyLevel };
+            }
+
+            async function checkAndNotifyAchievements() {
+                const { lifetimeLevel, dailyLevel } = calculateCurrentLevels();
+                let stateChanged = false;
+
+                if (lifetimeLevel > appState.lifetimeLevel) {
+                    appState.lifetimeLevel = lifetimeLevel;
+                    stateChanged = true;
+                    const achievement = achievements.lifetime[lifetimeLevel];
+                    showNotification(`You have attained <strong>${achievement.title}</strong>`);
+                }
+                if (dailyLevel > todayState.dailyLevel) {
+                    todayState.dailyLevel = dailyLevel;
+                    stateChanged = true;
+                    const achievement = achievements.daily[dailyLevel];
+                    showNotification(`You have attained <strong>${achievement.title}</strong>`);
+                }
+                if (stateChanged) {
+                    const batch = writeBatch(db);
+                    batch.update(userDocRef, { lifetimeLevel: appState.lifetimeLevel });
+                    batch.update(todayDocRef, { dailyLevel: todayState.dailyLevel });
+                    await batch.commit();
+                }
+            }
+            
+            async function loadDashboardStats() {
+                startClock();
+                dailyJapaStat.textContent = todayState.japa;
+                dailyMalaStat.textContent = Math.floor(todayState.japa / 108);
+                lifetimeJapaStat.textContent = appState.totalJapa;
+                lifetimeMalaStat.textContent = Math.floor(appState.totalJapa / 108);
+
+                const currentMonth = getTodayDateString().slice(0, 7);
+                const q = query(collection(db, `artifacts/${appId}/users/${userId}/dailyRecords`), where("month", "==", currentMonth));
+                const querySnapshot = await getDocs(q);
+                let monthlyJapa = 0;
+                querySnapshot.forEach(doc => {
+                    monthlyJapa += doc.data().japa || 0;
+                });
+                monthlyJapaStat.textContent = monthlyJapa;
+                monthlyMalaStat.textContent = Math.floor(monthlyJapa / 108);
+            }
+
+            function showView(viewName, isInitialLoad = false) {
+                const views = { counter: document.getElementById('japa-counter-view'), dashboard: document.getElementById('dashboard-view'), meditation: document.getElementById('meditation-view'), blogList: document.getElementById('blog-list-view'), blogPost: document.getElementById('blog-post-view'), aboutUs: document.getElementById('about-us-view') };
+                const buttons = { meditation: meditationViewBtn, counter: counterViewBtn, dashboard: dashboardViewBtn, blog: blogViewBtn, aboutUs: aboutUsViewBtn };
+                const mobileButtons = { meditation: mobileMeditationViewBtn, counter: mobileCounterViewBtn, dashboard: mobileDashboardViewBtn, blog: mobileBlogViewBtn, aboutUs: mobileAboutUsViewBtn };
+                const newView = views[viewName] || views[viewName.startsWith('blog') ? 'blogList' : 'counter'];
+                
+                videoBgContainer.classList.add('hidden');
+                allViews.forEach(v => v.classList.add('hidden'));
+
+                if (viewName === 'counter') { 
+                    bodyEl.className = 'antialiased counter-background'; 
+                    musicFab.classList.remove('hidden');
+                } else if (viewName === 'meditation') {
+                     bodyEl.className = 'antialiased'; 
+                     videoBgContainer.classList.remove('hidden');
+                     musicFab.classList.add('hidden');
+                     if(audioPlayer && !audioPlayer.paused) audioPlayer.pause();
+                     musicSidebar.classList.remove('is-open');
+                } else { 
+                    bodyEl.className = 'antialiased dashboard-background'; 
+                    musicFab.classList.add('hidden');
+                    if(audioPlayer && !audioPlayer.paused) audioPlayer.pause();
+                    musicSidebar.classList.remove('is-open');
+                }
+
+                newView.classList.remove('hidden');
+                if (!isInitialLoad) {
+                    newView.classList.remove('view-transition');
+                    void newView.offsetWidth;
+                    newView.classList.add('view-transition');
+                }
+                
+                for (const buttonName in buttons) {
+                    const buttonEl = buttons[buttonName];
+                    const isActive = viewName.startsWith(buttonName);
+                    
+                    buttonEl.classList.toggle('bg-orange-200', isActive);
+                    buttonEl.classList.toggle('hover:bg-orange-300', isActive);
+                    
+                    buttonEl.classList.toggle('bg-orange-100', !isActive);
+                    buttonEl.classList.toggle('hover:bg-orange-200', !isActive);
+                    buttonEl.classList.add('text-orange-800');
+                }
+
+                const mobileActiveClasses = ['bg-orange-100', 'text-orange-900'];
+                const mobileInactiveClasses = ['text-orange-800', 'hover:text-orange-900', 'hover:bg-orange-100'];
+
+                for (const buttonName in mobileButtons) {
+                    const mobileButtonEl = mobileButtons[buttonName];
+                    const isActive = viewName.startsWith(buttonName);
+
+                    mobileButtonEl.classList.remove(...mobileActiveClasses, ...mobileInactiveClasses);
+                    if(isActive) {
+                        mobileButtonEl.classList.add(...mobileActiveClasses);
+                    } else {
+                        mobileButtonEl.classList.add(...mobileInactiveClasses);
+                    }
+                }
+            }
+            counterViewBtn.addEventListener('click', () => showView('counter'));
+            dashboardViewBtn.addEventListener('click', () => { showView('dashboard'); loadDashboardStats(); showDashboardPane('stats'); });
+            meditationViewBtn.addEventListener('click', () => showView('meditation'));
+            blogViewBtn.addEventListener('click', () => showView('blogList'));
+            aboutUsViewBtn.addEventListener('click', () => showView('aboutUs'));
+            backToBlogsBtn.addEventListener('click', () => showView('blogList'));
+
+            // --- Mobile Navigation Listeners ---
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            function handleMobileLinkClick(callback) {
+                callback();
+                mobileMenu.classList.add('hidden'); // Close menu after navigation
+            }
+
+            mobileCounterViewBtn.addEventListener('click', () => handleMobileLinkClick(() => showView('counter')));
+            mobileDashboardViewBtn.addEventListener('click', () => handleMobileLinkClick(() => { showView('dashboard'); loadDashboardStats(); showDashboardPane('stats'); }));
+            mobileMeditationViewBtn.addEventListener('click', () => handleMobileLinkClick(() => showView('meditation')));
+            mobileBlogViewBtn.addEventListener('click', () => handleMobileLinkClick(() => showView('blogList')));
+            mobileAboutUsViewBtn.addEventListener('click', () => handleMobileLinkClick(() => showView('aboutUs')));
+
+
+            japaButton.addEventListener('animationend', (e) => {
+                if (e.animationName === 'scaleIn') { japaButton.classList.remove('scale-in-anim'); japaButton.classList.add('pulse-anim'); }
+            });
+
+            setTargetBtn.addEventListener('click', () => targetModal.classList.remove('hidden'));
+            cancelTargetBtn.addEventListener('click', () => targetModal.classList.add('hidden'));
+            malaTargetSelect.addEventListener('change', () => { chantTargetInput.value = (malaTargetSelect.value * 108).toLocaleString(); });
+            
+            confirmTargetBtn.addEventListener('click', async () => {
+                const japaCountAtTargetSet = todayState.japa || 0;
+                const targetToAdd = parseInt(malaTargetSelect.value) * 108;
+                const newTotalTarget = japaCountAtTargetSet + targetToAdd;
+                
+                await setDoc(todayDocRef, { 
+                    targetJapa: newTotalTarget,
+                    japaCountAtTargetSet: japaCountAtTargetSet
+                }, { merge: true });
+                targetModal.classList.add('hidden');
+            });
+
+            function showTargetCompletionModal() {
+                targetCompleteModal.classList.remove('hidden');
+                try {
+                    Tone.start();
+                    const now = Tone.now();
+                    completionSound.triggerAttackRelease(["C4", "E4", "G4"], "8n", now);
+                } catch(e) {}
+
+                setTimeout(async () => {
+                    targetCompleteModal.classList.add('hidden');
+                    if (todayDocRef) {
+                        try {
+                            await setDoc(todayDocRef, { targetJapa: 0, japaCountAtTargetSet: 0 }, { merge: true });
+                        } catch (error) {
+                            console.error("Error resetting target:", error);
+                        }
+                    }
+                }, 4000);
+            }
+
+            resetSessionBtn.addEventListener('click', async () => {
+                sessionState.japa = 0;
+                sessionState.currentMalaCount = 0;
+                if (todayState.targetJapa > 0) {
+                    await setDoc(todayDocRef, { targetJapa: 0, japaCountAtTargetSet: 0 }, { merge: true });
+                }
+                updateUI();
+            });
+
+            clearAllBtn.addEventListener('click', () => confirmationModal.classList.remove('hidden'));
+            cancelClearBtn.addEventListener('click', () => confirmationModal.classList.add('hidden'));
+            confirmClearBtn.addEventListener('click', async () => {
+                const batch = writeBatch(db);
+                batch.set(userDocRef, { totalJapa: 0, lifetimeLevel: -1 });
+                const dailyRecordsRef = collection(db, `artifacts/${appId}/users/${userId}/dailyRecords`);
+                const snapshot = await getDocs(dailyRecordsRef);
+                snapshot.forEach(doc => batch.delete(doc.ref));
+                await batch.commit();
+
+                sessionState = { japa: 0, currentMalaCount: 0 };
+                updateUI();
+                confirmationModal.classList.add('hidden');
+            });
+
+            function startClock() {
+                if(clockInterval) clearInterval(clockInterval);
+                clockInterval = setInterval(() => {
+                    const now = new Date();
+                    dateDisplay.textContent = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                    timeDisplay.textContent = now.toLocaleTimeString();
+                }, 1000);
+            }
+            function renderAchievementsPage() {
+                const { lifetimeLevel, dailyLevel } = calculateCurrentLevels();
+                achievementsContainer.innerHTML = `
+                    <div class="glass-card p-6 rounded-2xl"><h2 class="font-lora text-2xl font-bold text-white text-center mb-4">Devotial Lifetime Chant Rewards</h2><div class="space-y-4">${renderAchievementList(achievements.lifetime, lifetimeLevel)}</div></div>
+                    <div class="glass-card p-6 rounded-2xl"><h2 class="font-lora text-2xl font-bold text-white text-center mb-4">Devotial Daily Chant Title Rewards</h2><div class="space-y-4">${renderAchievementList(achievements.daily, dailyLevel)}</div></div>`;
+            }
+            function renderAchievementList(list, userLevel) {
+                return list.map((ach, index) => `<div class="flex items-center p-3 rounded-lg ${index <= userLevel ? 'bg-white/20' : 'bg-white/10 achievement-locked'}"><div class="flex-shrink-0 w-8 h-8 flex items-center justify-center">${ach.icon}</div><div class="ml-4 flex-grow"><p class="font-bold text-white">${ach.title}</p><p class="text-sm text-white/80">${ach.desc} (${ach.threshold.toLocaleString()} Japs)</p></div>${index <= userLevel ? `<div class="text-green-300 font-bold">Unlocked</div>` : ''}</div>`).join('');
+            }
+            dashboardMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); dashboardMenu.classList.toggle('hidden'); });
+            document.addEventListener('click', () => dashboardMenu.classList.add('hidden'));
+            function showDashboardPane(pane) {
+                statisticsPane.classList.toggle('hidden', pane !== 'stats');
+                achievementsPane.classList.toggle('hidden', pane !== 'achievements');
+                dashboardMenu.classList.add('hidden');
+            }
+            showStatsBtn.addEventListener('click', (e) => { e.preventDefault(); loadDashboardStats(); showDashboardPane('stats'); });
+            showAchievementsBtn.addEventListener('click', (e) => { e.preventDefault(); renderAchievementsPage(); showDashboardPane('achievements'); });
+
+            function renderBlogList() {
+                blogListContainer.innerHTML = '';
+                for (const postId in blogPosts) {
+                    const post = blogPosts[postId];
+                    const postCard = document.createElement('div');
+                    postCard.className = 'glass-card p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow cursor-pointer';
+                    postCard.dataset.postId = postId;
+                    postCard.innerHTML = `<h2 class="font-lora text-2xl font-bold text-white mb-2">${post.title}</h2><p class="text-white/80 mb-4">${post.excerpt}</p><button class="font-semibold text-white hover:text-orange-200 read-more-btn" data-post-id="${postId}">Read More &rarr;</button>`;
+                    blogListContainer.appendChild(postCard);
+                }
+            }
+            function renderBlogPost(postId) {
+                const post = blogPosts[postId];
+                if (post) { blogPostContent.innerHTML = post.content; showView('blogPost'); }
+            }
+            blogListContainer.addEventListener('click', (e) => {
+                const target = e.target.closest('[data-post-id]');
+                if (target) { renderBlogPost(target.dataset.postId); }
+            });
+            renderBlogList();
+
+            function showNotification(message) {
+                const toastContent = document.getElementById('achievement-toast-content');
+                toastMessage.innerHTML = `You’ve leveled up in your sacred journey — the Divine Name shines brighter within you. ${message}!`;
+                
+                achievementToast.classList.remove('hidden');
+                toastContent.classList.remove('toast-exit-center', 'toast-enter-center');
+                
+                requestAnimationFrame(() => {
+                    toastContent.classList.add('toast-enter-center');
+                });
+
+                setTimeout(() => {
+                    toastContent.classList.remove('toast-enter-center');
+                    toastContent.classList.add('toast-exit-center');
+                    
+                    setTimeout(() => {
+                         achievementToast.classList.add('hidden');
+                    }, 400); 
+                }, 3000);
+            }
+
+            // --- Quote Rotation Logic ---
+            const quotes = [
+                `"Meditation is nothing but a device to make you aware of your real self—which is not created by you, which need not be created by you, which you already are." – Osho`,
+                `"The gift of learning to meditate is the greatest gift you can give yourself in this lifetime.” – Sogyal Rinpoche`,
+                `"Meditation applies the brakes to the mind.” – Ramana Maharshi`,
+                `"We live, in fact, in a world starved for solitude, silence, and private: and therefore starved for meditation and true friendship.” – C.S. Lewis`,
+                `"In meditation, go deep in the heart.” – Lao Tzu`,
+                `"Meditation brings wisdom; lack of meditation leaves ignorance. Know well what leads you forward and what holds you back, and choose the path that leads to wisdom.” – Buddha`,
+                `"Meditation: A simple, fast way to reduce stress" - Mayo Clinic`,
+                `"Meditation: A simple, fast way to reduce stress" - Mayo Clinic`,
+                `"Meditation is not a technique, but a state of being" - Sadhguru`
+            ];
+            let currentQuoteIndex = 0;
+
+            function rotateQuotes() {
+                const meditationView = document.getElementById('meditation-view');
+                if (!quoteDisplayEl || !meditationView || meditationView.classList.contains('hidden')) return;
+
+                quoteDisplayEl.classList.add('opacity-0');
+                setTimeout(() => {
+                    currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+                    quoteDisplayEl.innerHTML = quotes[currentQuoteIndex];
+                    quoteDisplayEl.classList.remove('opacity-0');
+                }, 1000); 
+            }
+
+            if (quoteDisplayEl) {
+                quoteDisplayEl.innerHTML = quotes[0];
+                setInterval(rotateQuotes, 30000);
+            }
+
+            // --- Meditation Logic ---
+            let meditationInterval;
+            let meditationTime = 0;
+            let isMeditationRunning = false;
+            let isCountdown = false;
+            let manualStopInProgress = false;
+
+            function updateMeditationTimerDisplay() {
+                meditationTimerDisplay.textContent = formatTime(meditationTime);
+            }
+
+            function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            function handleStartPauseMeditation() {
+                if (isMeditationRunning) {
+                    // Pause logic
+                    clearInterval(meditationInterval);
+                    isMeditationRunning = false;
+                    startMeditationBtn.textContent = 'Resume';
+                    startMeditationBtn.classList.remove('bg-yellow-500', 'hover:bg-yellow-600');
+                    startMeditationBtn.classList.add('bg-green-500', 'hover:bg-green-600');
+                } else {
+                    // Start/Resume logic
+                    if (startMeditationBtn.textContent === 'Start') { // Play sound only on initial start
+                        try { Tone.start(); meditationBell.start(); } catch(e) {}
+                    }
+                    isMeditationRunning = true;
+                    setMeditationTimerBtn.disabled = true; // Disable setting new timer while one is running
+                    startMeditationBtn.textContent = 'Pause';
+                    startMeditationBtn.classList.remove('bg-green-500', 'hover:bg-green-600');
+                    startMeditationBtn.classList.add('bg-yellow-500', 'hover:bg-yellow-600');
+                    stopMeditationBtn.classList.remove('hidden');
+                    manualStopInProgress = false; // Reset flag when timer starts/resumes
+
+                    meditationInterval = setInterval(() => {
+                        if (isCountdown) {
+                            meditationTime--;
+                            if (meditationTime < 0 && !manualStopInProgress) {
+                                handleStopMeditation();
+                                showCompletionFlash();
+                            } else {
+                                updateMeditationTimerDisplay();
+                            }
+                        } else {
+                            meditationTime++;
+                            updateMeditationTimerDisplay();
+                        }
+                    }, 1000);
+                }
+            }
+
+            function handleStopMeditation() {
+                manualStopInProgress = true; // Set flag to prevent completion message
+                clearInterval(meditationInterval);
+                isMeditationRunning = false;
+                isCountdown = false;
+                meditationTime = 0;
+                updateMeditationTimerDisplay();
+                startMeditationBtn.textContent = 'Start';
+                startMeditationBtn.classList.remove('bg-yellow-500', 'hover:bg-yellow-600');
+                startMeditationBtn.classList.add('bg-green-500', 'hover:bg-green-600');
+                startMeditationBtn.classList.remove('hidden'); // This line is added
+                stopMeditationBtn.classList.add('hidden');
+                setMeditationTimerBtn.disabled = false;
+                
+                // Stop guided meditation if playing
+                if (guidedMeditationPlayer.state === "started") {
+                    guidedMeditationPlayer.stop();
+                }
+                guidedMeditationBtn.disabled = false;
+                natureSoundBtn.disabled = false;
+            }
+
+            function showCompletionFlash() {
+                try { Tone.start(); meditationBell.start(); } catch(e) {}
+                const flashTitle = document.getElementById('flash-title');
+                const flashDetails = document.getElementById('flash-details');
+                flashTitle.textContent = "Meditation Complete!";
+                flashDetails.textContent = ""; // Clear details for non-guided
+                meditationCompleteFlash.classList.remove('hidden');
+                setTimeout(() => {
+                    meditationCompleteFlash.classList.add('hidden');
+                }, 4000);
+            }
+
+            startMeditationBtn.addEventListener('click', handleStartPauseMeditation);
+            stopMeditationBtn.addEventListener('click', handleStopMeditation);
+            setMeditationTimerBtn.addEventListener('click', () => meditationTimerModal.classList.remove('hidden'));
+            cancelMeditationTimerBtn.addEventListener('click', () => meditationTimerModal.classList.add('hidden'));
+            confirmMeditationTimerBtn.addEventListener('click', () => {
+                meditationTime = parseInt(meditationTimeSlider.value) * 60;
+                isCountdown = true;
+                updateMeditationTimerDisplay();
+                meditationTimerModal.classList.add('hidden');
+            });
+
+            meditationTimeSlider.addEventListener('input', (e) => {
+                meditationTimeLabel.textContent = e.target.value;
+            });
+            
+            // Guided Meditations Logic
+            const guidedTracks = {
+                1: { id: 1, title: "1 Minute 21 Seconds Magical Meditation", duration: 81, src: "https://cdn.jsdelivr.net/gh/nayantalukdar7777-devotial/121meditation/meditation-blue-138131.mp3" },
+                2: { id: 2, title: "10 Minute Relaxing Meditation", duration: 600, src: "https://cdn.jsdelivr.net/gh/nayantalukdar7777-devotial/10min-meditation/meditation-yoga-relaxing-music-380330.mp3" },
+                3: { id: 3, title: "20 Minute Forest Meditation", duration: 1211, src: "https://cdn.jsdelivr.net/gh/nayantalukdar7777-devotial/20-minutes-meditation/forest-melody-background-music-f.mp3" },
+                7: { id: 7, title: "10 Minutes 10 Seconds Morning Energy", duration: 610, src: "https://cdn.jsdelivr.net/gh/nayantalukdar7777-devotial/10-10-second-meditation-amb/meditation-relaxing-music-293922.mp3" }
+            };
+            const natureTracks = {
+                4: { id: 4, title: "8 Minute Rain Meditation for Instant Calm", duration: 480, src: "https://cdn.jsdelivr.net/gh/nayantalukdar7777-devotial/rainsound/copyright-free-rain-sounds-331497.mp3" },
+                5: { id: 5, title: "5 minute 10 seconds Mountain Forest music", duration: 310, src: "https://cdn.jsdelivr.net/gh/nayantalukdar7777-devotial/10min-nature-sound/mountain-forest-high-quality-sound-176826.mp3" },
+                6: { id: 6, title: "5 Minutes 23 Seconds Realistic Meditation with Sound Effects", duration: 323, src: "https://cdn.jsdelivr.net/gh/nayantalukdar7777-devotial/5min-realistic-meditation-/light-forest-sounds-18673.mp3" }
+            };
+
+            function selectGuidedMeditation(trackId) {
+                const track = guidedTracks[trackId] || natureTracks[trackId];
+                if (!track || track.src === "#") return;
+                
+                handleStopMeditation(); // Reset any existing timer
+                preMeditationFlash.classList.remove('hidden');
+
+                setTimeout(() => {
+                    preMeditationFlash.classList.add('hidden');
+                    meditationTime = track.duration;
+                    isCountdown = true;
+                    updateMeditationTimerDisplay();
+                    isMeditationRunning = true;
+
+                    setMeditationTimerBtn.disabled = true;
+                    startMeditationBtn.classList.add('hidden');
+                    stopMeditationBtn.classList.remove('hidden');
+                    guidedMeditationBtn.disabled = true;
+                    natureSoundBtn.disabled = true;
+                    
+                    guidedMeditationPlayer.load(track.src).then(() => {
+                        try { Tone.start(); } catch(e) {}
+                        manualStopInProgress = false;
+                        meditationBell.start();
+                        guidedMeditationPlayer.start();
+                        
+                        meditationInterval = setInterval(() => {
+                            meditationTime--;
+
+                            if (meditationTime < 0 && !manualStopInProgress) {
+                                clearInterval(meditationInterval);
+                                if (guidedMeditationPlayer.state === "started") {
+                                    guidedMeditationPlayer.stop();
+                                }
+                                meditationBell.start();
+                                const now = new Date();
+                                const dateString = now.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+                                const flashTitle = document.getElementById('flash-title');
+                                const flashDetails = document.getElementById('flash-details');
+                                flashTitle.textContent = "Meditation Complete!";
+                                flashDetails.textContent = `You have completed ${track.title} on ${dateString}.`;
+                                meditationCompleteFlash.classList.remove('hidden');
+                                setTimeout(() => {
+                                    meditationCompleteFlash.classList.add('hidden');
+                                }, 5000);
+                                handleStopMeditation();
+                            } else {
+                                updateMeditationTimerDisplay();
+                            }
+                        }, 1000);
+                    });
+
+                }, 15000);
+            }
+
+            guidedMeditationBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                guidedMeditationDropdown.classList.toggle('hidden');
+                natureSoundDropdown.classList.add('hidden');
+            });
+
+            natureSoundBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                natureSoundDropdown.classList.toggle('hidden');
+                guidedMeditationDropdown.classList.add('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!guidedMeditationBtn.contains(e.target)) {
+                    guidedMeditationDropdown.classList.add('hidden');
+                }
+                if (!natureSoundBtn.contains(e.target)) {
+                    natureSoundDropdown.classList.add('hidden');
+                }
+            });
+
+            document.querySelectorAll('.guided-track-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const trackId = e.target.dataset.trackId;
+                    selectGuidedMeditation(trackId);
+                    guidedMeditationDropdown.classList.add('hidden');
+                });
+            });
+
+            document.querySelectorAll('.nature-track-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const trackId = e.target.dataset.trackId;
+                    selectGuidedMeditation(trackId);
+                    natureSoundDropdown.classList.add('hidden');
+                });
+            });
+
+            // --- Music Player Logic ---
+            const musicTrack = {
+                src: "https://cdn.jsdelivr.net/gh/nayantalukdar7777-devotial/namjapasound/meditation-music-368634.mp3",
+                title: "Nam Japa Deep Concentration"
+            };
+
+            function setupMusicPlayer() {
+                audioPlayer.src = musicTrack.src;
+                trackTitleEl.textContent = musicTrack.title;
+
+                musicFab.addEventListener('click', () => musicSidebar.classList.add('is-open'));
+                closeMusicSidebar.addEventListener('click', () => musicSidebar.classList.remove('is-open'));
+
+                playPauseBtn.addEventListener('click', () => {
+                    if (audioPlayer.paused) {
+                        audioPlayer.play();
+                    } else {
+                        audioPlayer.pause();
+                    }
+                });
+
+                audioPlayer.addEventListener('play', () => {
+                    playIcon.classList.add('hidden');
+                    pauseIcon.classList.remove('hidden');
+                });
+
+                audioPlayer.addEventListener('pause', () => {
+                    playIcon.classList.remove('hidden');
+                    pauseIcon.classList.add('hidden');
+                });
+                
+                audioPlayer.addEventListener('loadedmetadata', () => {
+                    musicProgress.max = Math.floor(audioPlayer.duration);
+                    totalDurationEl.textContent = formatTime(Math.floor(audioPlayer.duration));
+                });
+
+                audioPlayer.addEventListener('timeupdate', () => {
+                    musicProgress.value = Math.floor(audioPlayer.currentTime);
+                    currentTimeEl.textContent = formatTime(Math.floor(audioPlayer.currentTime));
+                });
+                
+                musicProgress.addEventListener('input', () => {
+                    audioPlayer.currentTime = musicProgress.value;
+                });
+            }
+            setupMusicPlayer();
+        }
+    </script>
+</body>
+</html>
